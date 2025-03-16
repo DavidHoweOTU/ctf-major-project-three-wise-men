@@ -1,0 +1,23 @@
+{
+  "name": "ctf-major-project-three-wise-men",
+  "version": "1.0.0",
+  "description": "[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/pOgY7Lrv) # CTF Challenges Final Project",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CSCI3540U/ctf-major-project-three-wise-men.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/CSCI3540U/ctf-major-project-three-wise-men/issues"
+  },
+  "homepage": "https://github.com/CSCI3540U/ctf-major-project-three-wise-men#readme",
+  "dependencies": {
+    "express": "^4.21.2",
+    "fs": "^0.0.1-security"
+  }
+}
