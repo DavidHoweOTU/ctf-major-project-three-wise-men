@@ -15,18 +15,23 @@ app.get('/', (req, res) => {
 
 // app.use(express.static('file_upload'));
 app.use('/file_upload', express.static(path.join(__dirname, 'file_upload')));
-// app.use('/enumeration', express.static(path.join(__dirname, 'enumeration')));
 app.use('/traversal', express.static(path.join(__dirname, 'traversal')));
 
+// Listen to port 9000
 app.listen(port, () => {
     console.log(`Web server listening on ${port}`);
 });
 
+
+// FILE UPLOAD
+
+// Provides temporary directory for file upload
 app.use(fileUpload({
     useTempFiles: true,
     tempFileDir: '/tmp/'
 }));
 
+// /file_upload POST
 app.post('/file_upload', async (request, response) => {
     if (request.files == null) {
         response.send('<h1>Error uploading file</h1><br><h2>No file selected.</h2>');
@@ -76,12 +81,16 @@ app.post('/file_upload', async (request, response) => {
     }
 });
 
+
+// ENUMERATION
+
+// Enumeration challenge page
 app.get('/enumeration', (request, result) => {
     result.sendFile(path.join(__dirname, 'enumeration', 'index.html'));
 });
 
+// Returns logs directory contents for dropdown
 app.get('/enumeration/logs', (request, result) => {
-    console.log("logs!");
     const logsDirectory = path.join(__dirname, 'enumeration', 'logs');
     fs.readdir(logsDirectory, (err, files) => {
         if (err) {
@@ -92,29 +101,39 @@ app.get('/enumeration/logs', (request, result) => {
     });
 });
 
-app.use('/enumeration', (request, response, next) => {
-    console.log("before!")
-    if (!request.url.startsWith('/logs')) {
-        return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>Path out of bounds</h2>`);
+// Returns files in file system
+app.get('/enumeration/*', (request, response) => {
+    // Block access unless accessing /logs
+    if (!request.path.startsWith('/enumeration/logs')) {
+        console.log(request.path);
+        return response.status(404).send(`<h1>Error loading file</h1><br>${request.path}<br><h2>Path out of bounds</h2>`);
     }
-    console.log("after!")
-    next()
-});
 
-app.get('/enumeration/logs/:filepath(*)', (request, response) => {
-    console.log("filepath!");
+    const filePath = `${__dirname}${request.path}`;
 
-    const filePath = `${__dirname}/enumeration/logs/${request.params.filepath}`
-
+    // Ensure path exists
     if (!fs.existsSync(filePath)) {
         return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>File does not exist</h2>`);
     }
 
-    response.sendFile(filePath);
+    // Read file and send as response
+    fs.readFile(filePath, (err, file) => {
+        // Do not provide information if directory exists already
+        if (err.code == 'EISDIR') {
+            await ((ms) => new Promise(resolve => setTimeout(resolve, ms)))(500); // Wait 500 ms if dir exists
+            return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>File does not exist</h2>`);
+        } else {
+            return response.status(500).send(`<h1>Internal server error<h1><br><h2>File could not be loaded<h2>`);
+        }
+
+        return response.type('text/plain').send(file);
+    })
 });
+
+
 
 // Catch all 404 error
 app.use((request, response) => {
     console.log("404!");
-    return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>Path out of bounds</h2>`);
+    return response.status(404).send(`<h1>Error loading page</h1><br>${request.path}<br><h2>Path out of bounds</h2>`);
 });
