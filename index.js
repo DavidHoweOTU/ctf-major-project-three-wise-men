@@ -27,10 +27,6 @@ app.use(fileUpload({
     tempFileDir: '/tmp/'
 }));
 
-app.use((request, response) => {
-    return response.status(404).send('<h1>Error loading file</h1><br><h2>Path out of bounds</h2>');
-});
-
 app.post('/file_upload', async (request, response) => {
     if (request.files == null) {
         response.send('<h1>Error uploading file</h1><br><h2>No file selected.</h2>');
@@ -102,8 +98,13 @@ app.get('/enumeration/logs/:filepath', (request, response) => {
     const filePath = `${__dirname}/enumeration/logs/${request.params.filepath}`
 
     if (!fs.existsSync(filePath)) {
-        return response.status(404).send('<h1>Error loading file</h1><br><h2>File does not exist</h2>');
+        return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>File does not exist</h2>`);
     }
 
     response.sendFile(filePath);
+});
+
+// Catch all 404 error
+app.use((request, response) => {
+    return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>Path out of bounds</h2>`);
 });
