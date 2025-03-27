@@ -1,0 +1,6 @@
+<script>
+    fetch('/file_upload/uploads/secrets.txt')
+    .then(response => response.text())
+    .then(content => alert(content))
+    .catch(error => alert(error));
+</script>
