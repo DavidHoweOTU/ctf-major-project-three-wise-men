@@ -13,7 +13,7 @@
   <button onclick="openFile()">Open File</button>
 
   <script>
-    // Fetch the list of files from the logs folder
+    // fetch the list of files from the logs folder
     fetch('/enumeration/logs')
       .then(response => response.json())
       .then(files => {

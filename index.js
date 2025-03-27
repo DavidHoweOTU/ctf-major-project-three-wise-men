@@ -21,8 +21,8 @@ app.listen(port, () => {
     console.log(`Web server listening on ${port}`);
 });
 app.use(fileUpload({
-    useTempFiles: true,           // Ensures file.tempFilePath is available
-    tempFileDir: '/tmp/'          // Or any valid temporary directory, maybe remove this
+    useTempFiles: true,           // ensures file.tempFilePath is available
+    tempFileDir: '/tmp/'          // or any valid temporary directory, maybe remove this
 }));
 
 app.post('/file_upload', async (request, response) => {
@@ -79,7 +79,17 @@ app.get('/enumeration', (request, result) => {
 });
 
 app.get('/enumeration/logs', (request, result) => {
-    // Adjust the path if your logs folder is in a different location relative to index.js.
+    const logsDirectory = path.join(__dirname, 'enumeration', 'logs');
+    fs.readdir(logsDirectory, (err, files) => {
+        if (err) {
+            console.error('Error reading logs directory:', err);
+            return result.status(500).json({ error: 'Failed to read logs directory' });
+        }
+        result.json(files);
+    });
+});
+
+app.get('/enumeration/logs', (request, result) => {
     const logsDirectory = path.join(__dirname, 'enumeration', 'logs');
     fs.readdir(logsDirectory, (err, files) => {
         if (err) {
