@@ -4,6 +4,7 @@ const fileUpload = require('express-fileupload');
 const path = require('path');
 const { execSync } = require('child_process');
 const fs = require('fs');
+const { FILE } = require('dns');
 const app = express();
 const port = 9000;
 
@@ -14,16 +15,21 @@ app.get('/', (req, res) => {
 
 // app.use(express.static('file_upload'));
 app.use('/file_upload', express.static(path.join(__dirname, 'file_upload')));
-app.use('/enumeration/logs', express.static(path.join(__dirname, 'enumeration', 'logs')));
+// app.use('/enumeration/logs', express.static(path.join(__dirname, 'enumeration', 'logs')));
 app.use('/traversal', express.static(path.join(__dirname, 'traversal')));
 
 app.listen(port, () => {
     console.log(`Web server listening on ${port}`);
 });
+
 app.use(fileUpload({
-    useTempFiles: true,           // ensures file.tempFilePath is available
-    tempFileDir: '/tmp/'          // or any valid temporary directory, maybe remove this
+    useTempFiles: true,
+    tempFileDir: '/tmp/'
 }));
+
+app.use((request, response) => {
+    return response.status(404).send('<h1>Error loading file</h1><br><h2>Path out of bounds</h2>');
+});
 
 app.post('/file_upload', async (request, response) => {
     if (request.files == null) {
@@ -79,6 +85,7 @@ app.get('/enumeration', (request, result) => {
 });
 
 app.get('/enumeration/logs', (request, result) => {
+    console.log("logs!");
     const logsDirectory = path.join(__dirname, 'enumeration', 'logs');
     fs.readdir(logsDirectory, (err, files) => {
         if (err) {
@@ -89,13 +96,14 @@ app.get('/enumeration/logs', (request, result) => {
     });
 });
 
-app.get('/enumeration/logs', (request, result) => {
-    const logsDirectory = path.join(__dirname, 'enumeration', 'logs');
-    fs.readdir(logsDirectory, (err, files) => {
-        if (err) {
-            console.error('Error reading logs directory:', err);
-            return result.status(500).json({ error: 'Failed to read logs directory' });
-        }
-        result.json(files);
-    });
+app.get('/enumeration/logs/:filepath', (request, response) => {
+    console.log("filepath!");
+
+    const filePath = `${__dirname}/enumeration/logs/${request.params.filepath}`
+
+    if (!fs.existsSync(filePath)) {
+        return response.status(404).send('<h1>Error loading file</h1><br><h2>File does not exist</h2>');
+    }
+
+    response.sendFile(filePath);
 });
