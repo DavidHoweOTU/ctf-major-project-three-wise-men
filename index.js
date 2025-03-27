@@ -15,7 +15,7 @@ app.get('/', (req, res) => {
 
 // app.use(express.static('file_upload'));
 app.use('/file_upload', express.static(path.join(__dirname, 'file_upload')));
-// app.use('/enumeration/logs', express.static(path.join(__dirname, 'enumeration', 'logs')));
+// app.use('/enumeration', express.static(path.join(__dirname, 'enumeration')));
 app.use('/traversal', express.static(path.join(__dirname, 'traversal')));
 
 app.listen(port, () => {
@@ -92,7 +92,16 @@ app.get('/enumeration/logs', (request, result) => {
     });
 });
 
-app.get('/enumeration/logs/:filepath', (request, response) => {
+app.use('/enumeration', (request, response, next) => {
+    console.log("before!")
+    if (!request.url.startsWith('/logs')) {
+        return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>Path out of bounds</h2>`);
+    }
+    console.log("after!")
+    next()
+});
+
+app.get('/enumeration/logs/:filepath(*)', (request, response) => {
     console.log("filepath!");
 
     const filePath = `${__dirname}/enumeration/logs/${request.params.filepath}`
@@ -106,5 +115,6 @@ app.get('/enumeration/logs/:filepath', (request, response) => {
 
 // Catch all 404 error
 app.use((request, response) => {
+    console.log("404!");
     return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>Path out of bounds</h2>`);
 });
