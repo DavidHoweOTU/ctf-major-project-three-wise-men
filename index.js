@@ -108,8 +108,13 @@ app.get('/enumeration/*', (request, response) => {
         console.log(request.path);
         return response.status(404).send(`<h1>Error loading file</h1><br>${request.path}<br><h2>Path out of bounds</h2>`);
     }
+    // Block path traversal through ../
+    if (request.url.includes('..')) {
+        console.log(request.path);
+        return response.status(404).send(`<h1>Error loading file</h1><br>${request.path}<br><h2>Path out of bounds</h2>`);
+    }
 
-    const filePath = `${__dirname}${request.path}`;
+    const filePath = `${__dirname}${decodeURI(request.url)}`;
 
     // Ensure path exists
     if (!fs.existsSync(filePath)) {
