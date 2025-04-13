@@ -1,0 +1,4 @@
+darkmode=true
+defaultzoom=100
+bumpscosity=999
+vulnerable=true
