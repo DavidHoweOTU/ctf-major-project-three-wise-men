@@ -119,7 +119,7 @@ app.get('/enumeration/*', (request, response) => {
     // Read file and send as response
     fs.readFile(filePath, async (err, file) => {
         // Do not provide information if directory exists already
-        if (err.code == 'EISDIR') {
+        if (err != null && err.code == 'EISDIR') {
             const sleep = ((ms) => new Promise(resolve => setTimeout(resolve, ms)));
             await sleep(500); // Wait 500 ms if dir exists
             return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>File does not exist</h2>`);
