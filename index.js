@@ -1,6 +1,7 @@
-
 const express = require('express');
 const fileUpload = require('express-fileupload');
+const session = require('express-session');
+const cookieParser = require('cookie-parser');
 const path = require('path');
 const { execSync } = require('child_process');
 const fs = require('fs');
@@ -8,15 +9,24 @@ const { FILE } = require('dns');
 const app = express();
 const port = 9000;
 
+
 //look for index.html as our startup page in the file_upload folder
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'landing_page.html'));
 });
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: true }));
+app.set('views', __dirname + '/file_inclusion');
+app.set('view engine', 'pug');
 
 // app.use(express.static('file_upload'));
 app.use('/file_upload', express.static(path.join(__dirname, 'file_upload')));
-app.use('/traversal', express.static(path.join(__dirname, 'traversal')));
-
+app.use('/file_inclusion', express.static(path.join(__dirname, 'file_inclusion')));
+app.use(session({
+    secret: 'HeavenRefiningDemonVenerable',
+    saveUninitialized: false,
+    resave: false,
+}))
 // Listen to port 9000
 app.listen(port, () => {
     console.log(`Web server listening on ${port}`);
@@ -138,6 +148,34 @@ app.get('/enumeration/*', (request, response) => {
         return response.type('text/plain').send(file);
     })
 });
+
+//verifying if user is signed in
+app.get('/profile', (request, response) => {
+    if (!request.session.user) {
+        return response.redirect('/file_inclusion/create_account.html');
+    }
+
+    const profilepicurl = request.cookies.profile_pic;
+
+    response.render('profile', {
+        user: request.session.user,
+        profilepicture: profilepicurl
+    });
+})
+
+//creating account
+app.post('/create_account', (request, response) => {
+    const {link, fname, lname, email} = request.body;
+    request.session.user = {
+        link,
+        fname,
+        lname,
+        email
+    };
+    response.cookie('profile_pic', link);
+    response.redirect('/file_inclusion/index.html');
+
+})
 
 
 

@@ -1,0 +1,12 @@
+doctype html
+html
+  head
+    title #{user.fname} #{user.lname}'s Profile
+  body
+    h1 Below You can see your profile information
+    h3 Profile Pic
+    img(src=profilepicture, alt="Profile Pic", width="300", height="300")
+    h3 First Name: #{user.fname}
+    h3 Last Name: #{user.lname}
+    h3 Email: #{user.email}
+    

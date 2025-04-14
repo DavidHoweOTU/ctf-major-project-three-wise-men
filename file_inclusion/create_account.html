@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Account Creation Page</title>
+
+</head>
+<body>
+    <h1>Account Create Page</h1>
+    <p>To complete the challenge, you must read the contents of another uploaded file.
+        <br/>
+        The flag you must capture exists within secrets.txt which is in the root directory.
+    </p>
+    <form action="/create_account" method="post">
+        <label for="link">Link to profile picture</label>
+        <input type="url" id="link" name="link" placeholder="https://example.com/image.jpg" required><br>
+        <label for="fname">First name:</label><br>
+        <input type="text" id="fname" name="fname" placeholder="Tony"><br>
+        <label for="lname">Last name:</label><br>
+        <input type="text" id="lname" name="lname" placeholder="Stark"><br>
+        <label for="email"> Email:</label><br>
+        <input type="email" id="email" name="email" placeholder="tony.stark@example.com">
+        <input type="submit" value="Create Account">
+        
+      </form>
+</body>
+</html>
