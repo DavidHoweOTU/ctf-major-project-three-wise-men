@@ -17,9 +17,12 @@
   },
   "homepage": "https://github.com/CSCI3540U/ctf-major-project-three-wise-men#readme",
   "dependencies": {
+    "cookie-parser": "^1.4.7",
     "express": "^4.21.2",
     "express-fileupload": "^1.5.1",
+    "express-session": "^1.18.1",
     "fs": "^0.0.1-security",
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.9",
+    "pug": "^3.0.3"
   }
 }
