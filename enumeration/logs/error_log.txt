@@ -1,0 +1,10 @@
+2025-04-12 08:55:03 [ERROR] [User: Demi] Failed to retrieve customer data: Timeout expired after 30 seconds
+2025-04-12 09:12:47 [ERROR] [User: Arujan] NullReferenceException in PaymentService.cs at line 89
+2025-04-12 09:13:01 [ERROR] [System] Redis connection lost. Attempting reconnect...
+2025-04-12 09:15:22 [ERROR] [User: David] Syntax error in SQL query: "SELEC * FORM orders"
+2025-04-12 09:18:14 [ERROR] [System] Unhandled exception: IndexOutOfRangeException in SessionManager.cs at line 144
+2025-04-12 09:22:33 [ERROR] [User: Demi] Failed to send email notification: SMTP host not reachable
+2025-04-12 09:29:58 [ERROR] [User: Arujan] Permission denied: Attempted access to restricted table 'admin_config'
+2025-04-12 09:35:41 [ERROR] [System] FileNotFoundException: config.json not found in /etc/app/config
+2025-04-12 09:42:19 [ERROR] [User: David] Operation aborted: Deadlock detected while updating inventory
+2025-04-12 09:58:12 [ERROR] [User: Demi] API call to /external/payment failed: 503 Service Unavailable
