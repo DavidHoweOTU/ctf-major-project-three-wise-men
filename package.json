@@ -18,6 +18,8 @@
   "homepage": "https://github.com/CSCI3540U/ctf-major-project-three-wise-men#readme",
   "dependencies": {
     "express": "^4.21.2",
-    "fs": "^0.0.1-security"
+    "express-fileupload": "^1.5.1",
+    "fs": "^0.0.1-security",
+    "nodemon": "^3.1.9"
   }
 }
