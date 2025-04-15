@@ -113,22 +113,25 @@ app.get('/enumeration/logs', (request, result) => {
 
 // Returns files in file system
 app.get('/enumeration/*', (request, response) => {
+
+    decodedURL = decodeURI(request.url);
+
     // Block access unless accessing /logs
-    if (!request.path.startsWith('/enumeration/logs')) {
-        console.log(request.path);
-        return response.status(404).send(`<h1>Error loading file</h1><br>${request.path}<br><h2>Path out of bounds</h2>`);
+    if (!request.url.startsWith('/enumeration/logs')) {
+        console.log(request.url);
+        return response.status(404).send(`<h1>Error loading file</h1><br>${decodedURL}<br><h2>Path out of bounds</h2>`);
     }
     // Block path traversal through ../
     if (request.url.includes('..')) {
-        console.log(request.path);
-        return response.status(404).send(`<h1>Error loading file</h1><br>${request.path}<br><h2>Path out of bounds</h2>`);
+        console.log(request.url);
+        return response.status(404).send(`<h1>Error loading file</h1><br>${decodedURL}<br><h2>Path out of bounds</h2>`);
     }
 
-    const filePath = `${__dirname}${decodeURI(request.url)}`;
+    const filePath = `${__dirname}${decodedURL}`;
 
     // Ensure path exists
     if (!fs.existsSync(filePath)) {
-        return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>File does not exist</h2>`);
+        return response.status(404).send(`<h1>Error loading file</h1><br>${decodedURL}<br><h2>File does not exist</h2>`);
     }
 
     // Read file and send as response
@@ -137,7 +140,7 @@ app.get('/enumeration/*', (request, response) => {
         if (err != null && err.code == 'EISDIR') {
             const sleep = ((ms) => new Promise(resolve => setTimeout(resolve, ms)));
             await sleep(500); // Wait 500 ms if dir exists
-            return response.status(404).send(`<h1>Error loading file</h1><br>${request.url}<br><h2>File does not exist</h2>`);
+            return response.status(404).send(`<h1>Error loading file</h1><br>${decodedURL}<br><h2>File does not exist</h2>`);
         } 
         // Standard server error handling
         if (err) {
