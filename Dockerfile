@@ -5,6 +5,7 @@ WORKDIR /twm
 COPY package*.json ./
 
 RUN npm install --only=production
+RUN apk update && apk add file
 
 COPY . .
 
