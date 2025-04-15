@@ -21,7 +21,7 @@ app.set('view engine', 'pug');
 
 // app.use(express.static('file_upload'));
 app.use('/file_upload', express.static(path.join(__dirname, 'file_upload')));
-app.use('/file_inclusion', express.static(path.join(__dirname, 'file_inclusion')));
+// app.use('/file_inclusion', express.static(path.join(__dirname, 'file_inclusion')));
 app.use(session({
     secret: 'HeavenRefiningDemonVenerable',
     saveUninitialized: false,
@@ -149,13 +149,38 @@ app.get('/enumeration/*', (request, response) => {
     })
 });
 
+//making sure you can still access file_inclusion directory
+app.get('/file_inclusion', (request, response) => {
+    return response.sendFile(path.join(__dirname, 'file_inclusion', 'index.html'));
+})
+
+app.get('/create_account', (request, response) => {
+    return response.sendFile(path.join(__dirname, 'file_inclusion', 'create_account.html'));
+})
+
 //verifying if user is signed in
 app.get('/profile', (request, response) => {
     if (!request.session.user) {
-        return response.redirect('/file_inclusion/create_account.html');
+        return response.redirect('/create_account'); 
     }
 
-    const profilepicurl = request.cookies.profile_pic;
+    let profilepicurl = request.cookies.profile_pic;
+    if (profilepicurl && profilepicurl.startsWith('http://')) {
+        try {
+            let urlObj = new URL(profilepicurl);
+            let relativePath = urlObj.pathname.replace('/file_inclusion/', '');
+            const basePath = path.join(__dirname, 'file_inclusion');
+            const filePath = path.join(basePath, relativePath);
+            
+            if (!fs.existsSync(filePath)) {
+                return res.status(404).send('File not found.');
+            }
+            const fileContent = fs.readFileSync(filePath, 'utf8');
+            return response.send(`<h1>Local File Inclusion</h1><pre>${fileContent}</pre>`);
+        } catch (err) {
+            return response.send('Error reading file.');
+        }
+    }
 
     response.render('profile', {
         user: request.session.user,
@@ -173,7 +198,7 @@ app.post('/create_account', (request, response) => {
         email
     };
     response.cookie('profile_pic', link);
-    response.redirect('/file_inclusion/index.html');
+    response.redirect('/file_inclusion');
 
 })
 
